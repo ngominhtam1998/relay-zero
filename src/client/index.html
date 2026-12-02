@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>RELAY ZERO — Daily Optical Circuit</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div id="app" class="shell">
+      <!-- Top Telemetry Bar (42px) -->
+      <header class="topbar">
+        <div class="brand-group">
+          <span class="brand-mark" aria-hidden="true">◈</span>
+          <span class="brand-name">RELAY ZERO</span>
+          <span id="day-badge" class="pill pill-day">#008</span>
+        </div>
+
+        <div class="hud-compact">
+          <span class="hud-chip" title="Locked Receivers">
+            <span class="dot dot-emerald"></span>
+            <span id="hud-targets">0/0</span>
+          </span>
+          <span class="hud-chip" title="Moves / Optimal Par">
+            <span class="hud-lbl">MV</span>
+            <span id="hud-moves">0</span><span class="hud-dim">/<span id="hud-par">0</span></span>
+          </span>
+          <span id="hud-timer" class="hud-chip hud-mono">0.0s</span>
+        </div>
+
+        <div class="icon-actions">
+          <button id="btn-sound" class="icon-btn" title="Toggle Sound (M)" aria-label="Toggle Sound">🔊</button>
+          <button id="btn-ranks" class="icon-btn" title="Leaderboard" aria-label="Leaderboard">🏆</button>
+          <button id="btn-archive" class="icon-btn" title="7-Day Archive" aria-label="7-Day Archive">📅</button>
+          <button id="btn-expand" class="icon-btn" title="Expand Fullscreen" aria-label="Expand Fullscreen">⤢</button>
+        </div>
+      </header>
+
+      <!-- Main Stage: Board + Desktop Side Rail -->
+      <main class="stage">
+        <section class="board-pane">
+          <div class="canvas-wrap">
+            <canvas id="board-canvas" tabindex="0" aria-label="Relay Zero Optical Puzzle Board"></canvas>
+
+            <!-- Zero-Friction Live Splash Overlay -->
+            <div id="splash-overlay" class="overlay splash-card">
+              <div class="splash-kicker" id="splash-kicker">DAILY CIRCUIT · LOADING</div>
+              <h1 class="splash-title">RELAY ZERO</h1>
+              <p class="splash-sub">Tap mirrors &amp; prisms to energize every emerald core in optimal Par moves. Dodge red fuses.</p>
+              <div class="splash-stats">
+                <div class="stat-pill"><span class="stat-k">PAR</span><strong id="splash-par">—</strong></div>
+                <div class="stat-pill"><span class="stat-k">CORES</span><strong id="splash-cores">—</strong></div>
+                <div class="stat-pill"><span class="stat-k">SOLVED</span><strong id="splash-solved">0</strong></div>
+              </div>
+              <div id="splash-returning" class="returning-banner hidden"></div>
+              <button id="btn-play" class="btn btn-primary btn-lg">PLAY TODAY'S CIRCUIT</button>
+              <div class="splash-links">
+                <button id="btn-splash-archive" class="link-btn">7-Day Archive</button>
+                <span class="sep">·</span>
+                <button id="btn-splash-ranks" class="link-btn">Subreddit Ranks</button>
+              </div>
+            </div>
+
+            <!-- Victory / Scorecard Overlay -->
+            <div id="victory-overlay" class="overlay modal-card hidden" role="dialog" aria-modal="true" aria-label="Circuit Locked Scorecard">
+              <div class="modal-head">
+                <div>
+                  <div id="vic-badge" class="vic-badge">⚡ PAR PERFECT</div>
+                  <div id="vic-sub" class="vic-sub">DAILY #008 · CALIBRATION</div>
+                </div>
+                <button id="btn-vic-close" class="icon-btn" aria-label="Close">✕</button>
+              </div>
+
+              <div class="vic-kpis">
+                <div class="kpi"><span class="kpi-k">MOVES</span><strong id="vic-moves">5/5</strong></div>
+                <div class="kpi"><span class="kpi-k">TIME</span><strong id="vic-time">14.2s</strong></div>
+                <div class="kpi"><span class="kpi-k">RANK</span><strong id="vic-rank">#1</strong></div>
+                <div class="kpi"><span class="kpi-k">STREAK</span><strong id="vic-streak">🔥 1</strong></div>
+              </div>
+
+              <pre id="vic-grid" class="scorecard-preview"></pre>
+
+              <div class="vic-actions">
+                <button id="btn-post-comment" class="btn btn-primary">💬 Post Scorecard to Comments</button>
+                <div class="vic-row">
+                  <button id="btn-copy-card" class="btn btn-ghost">📋 Copy</button>
+                  <button id="btn-vic-ranks" class="btn btn-ghost">🏆 Ranks</button>
+                  <button id="btn-vic-archive" class="btn btn-ghost">📅 Archive</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Leaderboard Drawer Overlay -->
+            <div id="ranks-overlay" class="overlay modal-card hidden" role="dialog" aria-modal="true" aria-label="Subreddit Leaderboard">
+              <div class="modal-head">
+                <div>
+                  <div class="modal-title">TODAY'S LEADERBOARD</div>
+                  <div id="ranks-meta" class="vic-sub">Fewest moves · Fastest time</div>
+                </div>
+                <button id="btn-ranks-close" class="icon-btn" aria-label="Close">✕</button>
+              </div>
+              <div id="ranks-list" class="ranks-list"></div>
+              <div class="modal-foot">
+                <span id="ranks-community" class="foot-note"></span>
+              </div>
+            </div>
+
+            <!-- 7-Day Archive Overlay -->
+            <div id="archive-overlay" class="overlay modal-card hidden" role="dialog" aria-modal="true" aria-label="Daily Archive">
+              <div class="modal-head">
+                <div>
+                  <div class="modal-title">CIRCUIT ARCHIVE</div>
+                  <div class="vic-sub">Replay past daily boards (practice mode)</div>
+                </div>
+                <button id="btn-archive-close" class="icon-btn" aria-label="Close">✕</button>
+              </div>
+              <div id="archive-list" class="archive-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Desktop Telemetry & Visual Key Side Rail (hidden on narrow mobile) -->
+        <aside class="side-rail">
+          <div class="panel">
+            <div class="panel-head">
+              <span id="rail-tier" class="tier-tag">CALIBRATION</span>
+              <span id="rail-streak" class="streak-tag">🔥 0</span>
+            </div>
+            <div class="rail-metrics">
+              <div class="metric"><span class="m-k">MOVES</span><strong id="rail-moves">0</strong></div>
+              <div class="metric"><span class="m-k">PAR</span><strong id="rail-par">0</strong></div>
+              <div class="metric"><span class="m-k">TIME</span><strong id="rail-time" class="hud-mono">0.0s</strong></div>
+              <div class="metric"><span class="m-k">CORES</span><strong id="rail-targets">0/0</strong></div>
+            </div>
+          </div>
+
+          <div class="panel legend-panel">
+            <div class="panel-label">OPTICAL KEY</div>
+            <div class="legend-grid">
+              <div class="legend-item">
+                <span class="glyph glyph-mirror">/</span>
+                <div><strong>Mirror</strong><span>Tap flips 90°</span></div>
+              </div>
+              <div class="legend-item">
+                <span class="glyph glyph-splitter">◇</span>
+                <div><strong>Splitter</strong><span>Splits + straight</span></div>
+              </div>
+              <div class="legend-item">
+                <span class="glyph glyph-armor">◢</span>
+                <div><strong>Armored</strong><span>Gold reflects · steel shields</span></div>
+              </div>
+              <div class="legend-item">
+                <span class="glyph glyph-fuse">✕</span>
+                <div><strong>Red Fuse</strong><span>Do not hit!</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel mini-lb-panel">
+            <div class="panel-head">
+              <span class="panel-label">TOP OPERATORS</span>
+              <button id="btn-rail-all" class="link-btn">All →</button>
+            </div>
+            <div id="rail-lb" class="mini-lb"></div>
+          </div>
+
+          <div class="rail-controls">
+            <button id="btn-rail-undo" class="btn btn-ghost">↶ Undo</button>
+            <button id="btn-rail-reset" class="btn btn-ghost">↺ Reset</button>
+          </div>
+        </aside>
+      </main>
+
+      <!-- Bottom Status & Mobile Controls Bar (44px) -->
+      <footer class="bottombar">
+        <div id="status-line" class="status-line">Tap tiles to route the beam into all emerald cores.</div>
+        <div class="mobile-controls">
+          <button id="btn-undo" class="btn btn-sm btn-ghost">↶ Undo</button>
+          <button id="btn-reset" class="btn btn-sm btn-ghost">↺ Reset</button>
+          <button id="btn-today-return" class="btn btn-sm btn-accent hidden">Today</button>
+        </div>
+      </footer>
+
+      <div id="local-toast" class="toast" role="status" aria-live="polite"></div>
+    </div>
+
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

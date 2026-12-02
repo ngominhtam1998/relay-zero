@@ -1,0 +1,29 @@
+{
+  "name": "relay-zero",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "RELAY ZERO — Daily Optical Signal Puzzle built natively for Reddit Devvit Web",
+  "scripts": {
+    "dev:client": "vite --config vite.client.config.ts --port 5173",
+    "dev:local": "node scripts/dev-local.ts",
+    "build:client": "vite build --config vite.client.config.ts",
+    "build:server": "vite build --config vite.server.config.ts",
+    "build": "npm run typecheck && npm run build:client && npm run build:server",
+    "typecheck": "tsc -p tsconfig.client.json --noEmit && tsc -p tsconfig.server.json --noEmit",
+    "test": "node --test tests/puzzle.test.ts tests/server.test.ts",
+    "deploy": "npm run build && npx devvit upload",
+    "playtest": "npx devvit playtest"
+  },
+  "dependencies": {
+    "@devvit/web": "0.15.6",
+    "@hono/node-server": "^1.19.9",
+    "hono": "^4.12.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "devvit": "0.15.6",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5"
+  }
+}
