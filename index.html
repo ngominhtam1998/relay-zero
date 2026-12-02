@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RELAY ZERO — Daily Optical Signal Puzzle for Reddit Devvit Web</title>
+    <meta name="description" content="A 60-second daily optical circuit puzzle built natively for Reddit Devvit Web (@devvit/web@0.15.6). 365/365 BFS solvable, 23.4 KB gzipped, Redis leaderboards, and 1-click spoiler-free comment scorecards." />
+    <meta property="og:title" content="RELAY ZERO — Daily Optical Signal Puzzle for Reddit" />
+    <meta property="og:description" content="60-second daily optical puzzle built natively on Reddit Devvit Web. 365/365 BFS proven, 23.4 KB gzipped." />
+    <meta property="og:image" content="https://ngominhtam1998.github.io/relay-zero/cover_1280x720.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <style>
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      :root {
+        --bg: #070B12;
+        --panel: #0F1521;
+        --border: rgba(148, 163, 184, 0.18);
+        --text: #F8FAFC;
+        --muted: #94A3B8;
+        --amber: #FFB020;
+        --emerald: #10D98A;
+        --cyan: #38BDF8;
+        --font: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+        --mono: 'Cascadia Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
+      }
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--font);
+        line-height: 1.55;
+        background-image:
+          radial-gradient(circle at 18% 12%, rgba(255, 176, 32, 0.14), transparent 44%),
+          radial-gradient(circle at 84% 24%, rgba(16, 217, 138, 0.12), transparent 48%),
+          linear-gradient(rgba(148, 163, 184, 0.035) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(148, 163, 184, 0.035) 1px, transparent 1px);
+        background-size: 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+      }
+      .wrap { max-width: 1080px; margin: 0 auto; padding: 36px 24px 72px; }
+      header {
+        display: flex; align-items: center; justify-content: space-between; gap: 16px;
+        flex-wrap: wrap; padding-bottom: 24px; border-bottom: 1px solid var(--border);
+      }
+      .brand { display: flex; align-items: center; gap: 12px; }
+      .brand-mark { color: var(--amber); font-size: 24px; font-weight: 900; }
+      .brand-name { font-size: 20px; font-weight: 900; letter-spacing: 0.14em; }
+      .pill {
+        font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: 0.06em;
+        padding: 5px 12px; border-radius: 999px;
+        border: 1px solid rgba(255, 176, 32, 0.4); background: rgba(255, 176, 32, 0.1); color: var(--amber);
+      }
+      .hero { margin-top: 36px; text-align: center; }
+      h1 { font-size: clamp(2.1rem, 5vw, 3.6rem); font-weight: 900; letter-spacing: -0.02em; line-height: 1.08; }
+      h1 span { color: var(--amber); }
+      .sub { max-width: 740px; margin: 16px auto 0; font-size: 1.12rem; color: #CBD5E1; }
+      .actions { margin-top: 26px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+      .btn {
+        display: inline-flex; align-items: center; gap: 8px;
+        padding: 12px 20px; border-radius: 12px; font-weight: 700; font-size: 0.95rem;
+        text-decoration: none; transition: transform 0.15s ease, border-color 0.15s ease;
+      }
+      .btn:hover { transform: translateY(-1px); }
+      .btn-primary { background: var(--amber); color: #0B0F17; }
+      .btn-secondary { background: var(--panel); color: var(--text); border: 1px solid var(--border); }
+      .btn-secondary:hover { border-color: rgba(16, 217, 138, 0.6); }
+
+      .video-shell {
+        margin-top: 38px;
+        background: #0B101A;
+        border: 1px solid rgba(255, 176, 32, 0.35);
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 28px 80px rgba(0, 0, 0, 0.65), 0 0 50px rgba(255, 176, 32, 0.10);
+      }
+      .video-bar {
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 12px 18px; background: #121A29; border-bottom: 1px solid var(--border);
+        font-family: var(--mono); font-size: 13px; color: var(--muted);
+      }
+      .video-bar strong { color: var(--emerald); }
+      video { width: 100%; display: block; aspect-ratio: 16 / 9; background: #070B12; }
+
+      .stats {
+        margin-top: 32px;
+        display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px;
+      }
+      .stat {
+        background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px;
+      }
+      .stat-k { font-family: var(--mono); font-size: 12px; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; }
+      .stat-v { font-size: 1.65rem; font-weight: 900; margin-top: 4px; }
+      .v-em { color: var(--emerald); }
+      .v-am { color: var(--amber); }
+      .v-cy { color: var(--cyan); }
+
+      .grid {
+        margin-top: 28px;
+        display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px;
+      }
+      .card {
+        background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 22px;
+      }
+      .card h2 { font-size: 1.12rem; margin-bottom: 8px; color: var(--text); }
+      .card p { font-size: 0.94rem; color: #CBD5E1; }
+      code {
+        font-family: var(--mono); font-size: 0.86em;
+        padding: 2px 6px; border-radius: 6px; background: rgba(255, 255, 255, 0.07); color: #E2E8F0;
+      }
+      footer {
+        margin-top: 48px; padding-top: 22px; border-top: 1px solid var(--border);
+        display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+        font-size: 0.9rem; color: var(--muted);
+      }
+      footer a { color: var(--emerald); text-decoration: none; }
+      footer a:hover { text-decoration: underline; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <div class="brand">
+          <span class="brand-mark">◈</span>
+          <span class="brand-name">RELAY ZERO</span>
+          <span class="pill">REDDIT GAME OF THE DAY 2026</span>
+        </div>
+        <div class="pill" style="color:var(--emerald);border-color:rgba(16,217,138,0.4);background:rgba(16,217,138,0.1);">
+          @devvit/web@0.15.6 · MIT
+        </div>
+      </header>
+
+      <section class="hero">
+        <h1>RELAY <span>ZERO</span> — Daily Optical Puzzle</h1>
+        <p class="sub">
+          A 60-second daily laser-routing circuit built natively for Reddit's embedded post feed.
+          Every day at <code>00:00 UTC</code>, every Redditor competes on the exact same provably solvable optical bench.
+        </p>
+        <div class="actions">
+          <a class="btn btn-primary" href="#demo-video">▶ Watch 1080p Demo Video</a>
+          <a class="btn btn-secondary" href="https://github.com/ngominhtam1998/relay-zero" target="_blank" rel="noopener">GitHub Repository</a>
+          <a class="btn btn-secondary" href="https://github.com/ngominhtam1998/relay-zero/releases/download/v1.0.0/relay_zero_demo_1080p.mp4" target="_blank" rel="noopener">Download 1080p MP4</a>
+          <a class="btn btn-secondary" href="https://github.com/ngominhtam1998/relay-zero/blob/main/DEVVIT_FEEDBACK_NOTES.md" target="_blank" rel="noopener">Devvit SDK Feedback Notes</a>
+        </div>
+      </section>
+
+      <section id="demo-video" class="video-shell">
+        <div class="video-bar">
+          <span>RELAY ZERO · Full Walkthrough &amp; Architecture Demo (1080p · 30fps · -14 LUFS)</span>
+          <strong>LIVE CAPTURE</strong>
+        </div>
+        <video controls playsinline preload="metadata" poster="cover_1280x720.png">
+          <source src="relay_zero_demo_1080p.mp4" type="video/mp4" />
+          <source src="https://github.com/ngominhtam1998/relay-zero/releases/download/v1.0.0/relay_zero_demo_1080p.mp4" type="video/mp4" />
+          Your browser does not support HTML5 video.
+          <a href="https://github.com/ngominhtam1998/relay-zero/releases/download/v1.0.0/relay_zero_demo_1080p.mp4">Download the 1080p MP4 directly</a>.
+        </video>
+      </section>
+
+      <section class="stats">
+        <div class="stat"><div class="stat-k">Daily BFS Proof</div><div class="stat-v v-em">365 / 365</div></div>
+        <div class="stat"><div class="stat-k">Client Bundle</div><div class="stat-v v-am">23.4 KB Gzip</div></div>
+        <div class="stat"><div class="stat-k">Canvas Engine</div><div class="stat-v v-cy">60 FPS HiDPI</div></div>
+        <div class="stat"><div class="stat-k">External CDNs</div><div class="stat-v">0 Requests</div></div>
+      </section>
+
+      <section class="grid">
+        <article class="card">
+          <h2>Exact Mathematical Optimal Par</h2>
+          <p>Deterministic <code>FNV-1a</code> + <code>Mulberry32</code> generation paired with an exact Breadth-First Search solver guarantees 365 consecutive daily boards are provably solvable (avg Par 6.49, verified in 914ms).</p>
+        </article>
+        <article class="card">
+          <h2>Server-Side Ray-Trace Anti-Cheat</h2>
+          <p><code>POST /api/submit</code> reconstructs today's board on the Hono Devvit server, ray-traces submitted rotations, rejects moves below mathematical Par, and locks each Redditor's first official completion.</p>
+        </article>
+        <article class="card">
+          <h2>Native Reddit Social Loop</h2>
+          <p>Devvit Redis sorted sets rank fewest moves first and fastest time second, track multi-day UTC streaks, and post 1-click spoiler-free emoji scorecards directly into comments via <code>reddit.submitComment</code>.</p>
+        </article>
+      </section>
+
+      <footer>
+        <span>Built by <strong>u/ngominhtam1998</strong> for Reddit's Game of the Day Hackathon 2026 · MIT License</span>
+        <span>
+          <a href="https://github.com/ngominhtam1998/relay-zero">Source Code</a> ·
+          <a href="https://github.com/ngominhtam1998/relay-zero/releases/tag/v1.0.0">Release v1.0.0</a>
+        </span>
+      </footer>
+    </div>
+  </body>
+</html>
